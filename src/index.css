@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg-color: #030409;
+  --panel-bg: rgba(15, 18, 25, 0.85);
+  --panel-border: rgba(50, 60, 80, 0.5);
+  
+  --text-main: #e2e8f0;
+  --text-muted: #64748b;
+  
+  --color-claude: #f97316;
+  --color-chatgpt: #22c55e;
+  --color-gemini: #3b82f6;
+  --color-warning: #ef4444;
+  --color-yellow: #eab308;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, sans-serif;
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+  
+  background-image: 
+    linear-gradient(rgba(50, 60, 80, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(50, 60, 80, 0.1) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tech-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.neon-claude {
+  border-color: var(--color-claude) !important;
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.2), inset 0 0 10px rgba(249, 115, 22, 0.1) !important;
+}
+
+.neon-chatgpt {
+  border-color: var(--color-chatgpt) !important;
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.2), inset 0 0 10px rgba(34, 197, 94, 0.1) !important;
+}
+
+.neon-gemini {
+  border-color: var(--color-gemini) !important;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2), inset 0 0 10px rgba(59, 130, 246, 0.1) !important;
+}
+
+@keyframes pulse-lag {
+  0% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4), inset 0 0 10px rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.8); }
+  50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8), inset 0 0 15px rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 1); }
+  100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4), inset 0 0 10px rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.8); }
+}
+
+.neon-lagging {
+  animation: pulse-lag 1.5s infinite;
+}
+
+button {
+  background: var(--panel-bg);
+  color: var(--text-main);
+  border: 1px solid var(--panel-border);
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: rgba(50, 60, 80, 0.5);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.react-flow__node {
+  border-radius: 8px;
+}
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--text-muted);
+  border: 2px solid var(--bg-color);
+}

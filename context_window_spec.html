@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context Window - Game Design Document</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0f;
+            --text-color: #cdd6f4;
+            --primary-accent: #a6e3a1; /* Neon green / terminal success */
+            --danger-color: #f38ba8; /* Red / errors */
+            --warning-color: #f9e2af; /* Yellow / lag */
+            --openai-color: #a6e3a1;
+            --claude-color: #fab387;
+            --gemini-color: #89b4fa;
+            --surface-color: #181825;
+            --border-color: #313244;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(166, 227, 161, 0.05);
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 600;
+            margin-top: 1.5em;
+        }
+
+        h1 {
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(166, 227, 161, 0.3);
+            text-align: center;
+        }
+
+        h2 {
+            color: #ffffff;
+            border-left: 4px solid var(--primary-accent);
+            padding-left: 12px;
+            font-size: 1.8em;
+            background: linear-gradient(90deg, rgba(49, 50, 68, 0.5) 0%, transparent 100%);
+            padding-top: 4px;
+            padding-bottom: 4px;
+        }
+
+        h3 {
+            color: #bac2de;
+            font-size: 1.4em;
+        }
+
+        p {
+            font-size: 1.05em;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: #11111b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1e1e2e;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #181825;
+        }
+
+        .highlight {
+            color: var(--primary-accent);
+            font-weight: bold;
+        }
+
+        .tag-openai { color: var(--openai-color); font-weight: bold; }
+        .tag-claude { color: var(--claude-color); font-weight: bold; }
+        .tag-gemini { color: var(--gemini-color); font-weight: bold; }
+        
+        .box {
+            border: 1px dashed var(--border-color);
+            padding: 15px;
+            background-color: #11111b;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .terminal-code {
+            background-color: #000;
+            color: #a6e3a1;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            border-left: 3px solid #a6e3a1;
+            margin: 20px 0;
+            white-space: pre-wrap;
+        }
+
+        .terminal-alert {
+            background-color: #3f1c1c;
+            color: var(--danger-color);
+            border-left: 3px solid var(--danger-color);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Context Window</h1>
+    <p style="text-align: center; font-style: italic; color: #a6adc8;">Game Design Specification Document</p>
+
+    <h2>1. The Premise & Narrative</h2>
+    <p>You work for a major software company. Recently, an automated HR AI hallucinates and accidentally lays off everyone except you. Now, you are the last employee, forced to maintain the massive corporate codebase by managing a chaotic workforce of AI language models.</p>
+    <ul>
+        <li><strong>Goal:</strong> Keep the company stock from crashing to zero. Manage workflows, output code, and fulfill arbitrary project requests from a panicked Board of Directors.</li>
+        <li><strong>Progression:</strong> The game is structured as an endless roguelike. You play continuously, attempting to survive as many sprints as possible. The run ends when you run out of Capital and get "fired" by the rogue HR bot.</li>
+    </ul>
+
+    <h2>2. Core Gameplay Loop</h2>
+    <p>You play as the Lead AI Architect managing "Sprints." The game is driven purely through UI management (no typing code required). You drag and drop Agent Nodes onto a visual grid and connect them with Data Pipes to form automated development pipelines.</p>
+    
+    <h3>The Economy & Tickets</h3>
+    <ul>
+        <li><strong>Capital Loop:</strong> You start with a set amount of Capital. Running your agent network drains Capital rapidly based on the combined Token Cost of your active models. Completing a sprint successfully pays out a large sum of Capital to keep you afloat. If Capital hits $0 mid-sprint, it's Game Over.</li>
+        <li><strong>The Ticket Structure:</strong> You begin each sprint at the Kanban Board by accepting a project ticket (JIRA style). A ticket simply demands a flat amount of LOC (e.g., "Generate 5,000 LOC") and dictates a specific "Tech Stack." The required Tech Stack determines how efficiently the models you choose will generate that code based on their innate affinities.</li>
+    </ul>
+
+    <div class="box">
+        <strong>The 5-Hour Session Window:</strong> You have an in-game timer representing a 5-hour shift. This is the hard limit on the AI's context window. You must produce enough Lines of Code (LOC) before the shift ends.
+    </div>
+
+    <h3>The End-of-Shift Ultimatum</h3>
+    <p>When the 5-hour clock hits zero, context is full. You must choose:</p>
+    <ul>
+        <li><strong>Extend Context (Pay Capital):</strong> Spend your budget on enterprise vector databases. Code is retained, shift resets.</li>
+        <li><strong>Hard Flush (LOC Penalty):</strong> Wipe the agents' memory to save money. You instantly lose 15% of your generated LOC due to orphaned dependencies and forgotten logic.</li>
+    </ul>
+
+    <h2>3. The Agent Roster</h2>
+    <p>Your workforce consists of models from three major ecosystems. <strong>All models are unlocked from the start of the game</strong>, meaning the core challenge lies in budget management and architectural setup, not waiting for unlocks. You must balance their Token Cost, Generation Speed, and Code Quality.</p>
+    <table>
+        <tr>
+            <th>Family</th>
+            <th>Model Variant</th>
+            <th>Token Cost</th>
+            <th>Speed</th>
+            <th>Quality</th>
+            <th>Specialty</th>
+        </tr>
+        <tr>
+            <td class="tag-claude">Claude</td>
+            <td>Opus</td>
+            <td>High</td>
+            <td>Slow</td>
+            <td>Excellent</td>
+            <td>Complex Logic, Python, Rust</td>
+        </tr>
+        <tr>
+            <td class="tag-claude">Claude</td>
+            <td>Sonnet</td>
+            <td>Medium</td>
+            <td>Fast</td>
+            <td>Good</td>
+            <td>Frontend React, UI</td>
+        </tr>
+        <tr>
+            <td class="tag-openai">ChatGPT</td>
+            <td>GPT-4o</td>
+            <td>Very High</td>
+            <td>Medium</td>
+            <td>Excellent</td>
+            <td>Architecture, C++, C#</td>
+        </tr>
+        <tr>
+            <td class="tag-openai">ChatGPT</td>
+            <td>GPT-3.5</td>
+            <td>Low</td>
+            <td>Blazing</td>
+            <td>Average</td>
+            <td>Boilerplate, HTML/CSS</td>
+        </tr>
+        <tr>
+            <td class="tag-gemini">Gemini</td>
+            <td>Advanced</td>
+            <td>Medium</td>
+            <td>Fast</td>
+            <td>Very Good</td>
+            <td>Data Science, Go, APIs</td>
+        </tr>
+        <tr>
+            <td class="tag-gemini">Gemini</td>
+            <td>Flash</td>
+            <td>Low</td>
+            <td>Blazing</td>
+            <td>Good</td>
+            <td>Prototyping, Scripting</td>
+        </tr>
+    </table>
+
+    <h2>4. The Conflict: Lag, Tokens, and Code Reviews</h2>
+    <ul>
+        <li><strong>The Bottleneck:</strong> If a slow model feeds a fast model, the fast model sits idle. If a fast model feeds a slow model, the data backs up, creating <em>Hallucination Lag</em>. To resolve this, players must find the right combinations of models. While players cannot place temporary "buffer" nodes, they <em>can</em> utilize <strong>Load Balancing</strong>—running two slower models in parallel to keep up with a faster downstream model.</li>
+        <li><strong>Token Bleed:</strong> If models are misaligned, they get stuck in loops, burning through your Capital budget rapidly.</li>
+        <li><strong>The Code Review:</strong> Every in-game hour, an automated RNG check occurs. Players are shown a projected <em>Risk of Failure</em> percentage based on the following formula:<br>
+        <code>Base Pass Rate = Agent Quality</code><br>
+        <code>Modifiers = +20% for matching Tech Stack, -10% per second of active Hallucination Lag</code><br>
+        Failing the Code Review results in a massive chunk of your LOC being rejected and deleted.</li>
+    </ul>
+
+    <h2>5. Tech Stacks & Affinities</h2>
+    <p>Projects demand specific languages. Matching models to their preferred stack reduces lag and increases the pass rate during Code Reviews.</p>
+    <table>
+        <tr>
+            <th>Tech Stack Tag</th>
+            <th>S-Tier (High Quality)</th>
+            <th>Budget (Fast/Risky)</th>
+            <th>Disaster (Instant Lag)</th>
+        </tr>
+        <tr>
+            <td>Legacy C++ / C#</td>
+            <td class="tag-openai">GPT-4o</td>
+            <td class="tag-openai">GPT-3.5</td>
+            <td class="tag-gemini">Gemini Flash</td>
+        </tr>
+        <tr>
+            <td>Python / Data Science</td>
+            <td class="tag-claude">Claude Opus</td>
+            <td class="tag-gemini">Gemini Advanced</td>
+            <td class="tag-openai">GPT-3.5</td>
+        </tr>
+        <tr>
+            <td>Frontend React / UI</td>
+            <td class="tag-claude">Claude Sonnet</td>
+            <td class="tag-gemini">Gemini Flash</td>
+            <td class="tag-openai">GPT-4o</td>
+        </tr>
+        <tr>
+            <td>API Integrations / Go</td>
+            <td class="tag-gemini">Gemini Advanced</td>
+            <td class="tag-openai">GPT-4o</td>
+            <td class="tag-claude">Claude Sonnet</td>
+        </tr>
+    </table>
+
+    <h2>6. The Friday Afternoon "Boss Battles"</h2>
+    <div class="terminal-code terminal-alert">
+        SYSTEM ALERT: CORE LEGACY SYSTEM FAILURE.<br>
+        INITIATING EMERGENCY 1-HOUR HOTFIX WINDOW.
+    </div>
+    <p>Randomly, servers will crash. You must drop your current project and spin up a rapid-response pipeline. You have 1 hour instead of 5, limited tokens, and "Legacy Modifiers" (like Undocumented Spaghetti code) that slow all models down. You must rely on cheap, fast models and pray the code compiles.</p>
+
+    <h2>7. Upgrades Menu (Enterprise SaaS Procurement)</h2>
+    <p>Spend Capital on passive buffs disguised as bloated corporate software:</p>
+    <ul>
+        <li><strong>Vector DB Expansion Pack:</strong> Extends session window to 6 hours. <em>"We bought more RAM. It's in the cloud, so it costs 10x more."</em></li>
+        <li><strong>"Rubber Duck" Debugging API:</strong> Gives cheap models a +15% boost to their base pass rate during Code Reviews.</li>
+        <li><strong>Cloudflare VIP Routing:</strong> Prevents Hallucination Lag from cascading to the next node in the workflow.</li>
+        <li><strong>Automated Prompt Engineer Intern:</strong> Reduces the token cost-per-minute of heavy models by 10%. <em>"Appends 'Think step-by-step' to everything."</em></li>
+        <li><strong>Espresso Machine Hookup:</strong> Overclocks processors (+20% generation speed) but increases the chance of a "Server Heat" game-over meltdown.</li>
+    </ul>
+
+    <h2>8. UI Flow & Aesthetic</h2>
+    <p>The game flows through four main interactive screens:</p>
+    <ul>
+        <li><strong>The Kanban Board:</strong> The start of the sprint, where the player reviews and selects the day's Project Ticket.</li>
+        <li><strong>The Architecture IDE:</strong> The core gameplay loop. A drag-and-drop node graph where players wire up their agents, route Data Pipes, and monitor real-time LOC generation.</li>
+        <li><strong>The Slack Window / Terminal:</strong> The notification center where emergency "Boss Battles" interrupt the normal workflow.</li>
+        <li><strong>SaaS Procurement:</strong> The upgrade shop accessible between sprints to spend Capital on passive buffs.</li>
+    </ul>
+    
+    <p><strong>Aesthetic ("Glass-Terminal"):</strong> Deep obsidian backgrounds with neon, glowing connections between nodes. The UI represents a high-end IDE mixed with command-line elements. Warnings glitch in amber and red.</p>
+    <p><strong>Soundtrack:</strong> Driving, high-BPM 16-bit retro chiptune. Square-wave basses and fast arpeggios create a tense, high-stakes atmosphere. The music dynamically speeds up during the final 30 minutes of a shift or glitches out when you fail a Code Review.</p>
+
+</div>
+
+</body>
+</html>

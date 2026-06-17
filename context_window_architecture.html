@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context Window - Technical Architecture</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0f;
+            --text-color: #cdd6f4;
+            --primary-accent: #89b4fa; /* Blue accent for tech doc */
+            --danger-color: #f38ba8;
+            --warning-color: #f9e2af;
+            --surface-color: #181825;
+            --border-color: #313244;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(137, 180, 250, 0.05);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 600;
+        }
+
+        h1 {
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #ffffff;
+            border-left: 4px solid var(--primary-accent);
+            padding-left: 12px;
+            margin-top: 1.5em;
+            background: linear-gradient(90deg, rgba(49, 50, 68, 0.5) 0%, transparent 100%);
+            padding-top: 4px;
+            padding-bottom: 4px;
+        }
+
+        h3 {
+            color: #bac2de;
+        }
+
+        .tbd {
+            color: var(--warning-color);
+            font-style: italic;
+            border: 1px dashed var(--warning-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .decision {
+            color: #a6e3a1;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background-color: #11111b;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-family: monospace;
+            color: #a6e3a1;
+            white-space: pre;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Technical Architecture & Implementation Spec</h1>
+    <p style="text-align: center; color: #a6adc8;">Context Window - Engineering Guidelines</p>
+
+    <h2>1. Technology Stack</h2>
+    <p><strong>Engine / Framework:</strong> <span class="decision">React (Vite)</span></p>
+    <p><strong>Language:</strong> <span class="decision">TypeScript</span></p>
+    <p><strong>State Management:</strong> <span class="decision">Zustand</span> (Chosen for handling high-frequency updates without triggering full app re-renders).</p>
+    <p><strong>Networking / Persistence:</strong> <span class="decision">Client-Side LocalStorage (MVP Phase)</span>. The architecture must separate data access layers so we can seamlessly upgrade to a Full-Stack Node.js/Express backend later.</p>
+
+    <h2>2. Core Game Loop (The Tick System)</h2>
+    <p>The game requires a deterministic simulation loop. Unlike standard web apps, the economy and code generation must update continuously based on a set "Tick Rate".</p>
+    <ul>
+        <li><strong>Tick Rate:</strong> Proposed 10 ticks per second (100ms interval).</li>
+        <li><strong>Implementation:</strong> A `requestAnimationFrame` or `setInterval` loop residing outside of the main React component tree (likely inside a Zustand store) to avoid destroying performance.</li>
+        <li><strong>Tick Responsibilities:</strong>
+            <ul>
+                <li>Drain Capital based on active Node Token Costs.</li>
+                <li>Process LOC generation through the Node Graph (Pipes).</li>
+                <li>Calculate and apply Hallucination Lag.</li>
+                <li>Update the 5-Hour Shift Timer.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2>3. The Node Graph Data Structure (React Flow)</h2>
+    <p>The core gameplay requires a Directed Acyclic Graph (DAG) to represent the pipeline of agents. We will utilize <span class="decision">React Flow</span> to handle the draggable nodes and connecting splines, integrating it heavily with our custom game logic.</p>
+    <div class="code-block">
+// Core Agent Data Structure
+interface AgentNode {
+  id: string;
+  type: 'GPT-4o' | 'Claude-Opus' | 'Gemini-Flash';
+  status: 'idle' | 'generating' | 'lagging';
+  inputs: string[]; // IDs of feeding nodes
+  outputs: string[]; // IDs of receiving nodes
+  currentThroughput: number; // LOC/sec
+  lagAccumulated: number;
+}
+    </div>
+
+    <h2>4. State Management Architecture</h2>
+    <p>The global state must be split into distinct slices to prevent excessive re-rendering of the UI when the high-frequency game loop ticks. We will use multiple Zustand stores.</p>
+    <ul>
+        <li><strong>Simulation Store:</strong> Capital, Clock, LOC generated, Graph Throughput (updates 10x/sec). UI elements bound to this should be localized and memoized.</li>
+        <li><strong>Meta Store:</strong> Current Ticket, Tech Stack, Unlocked Upgrades (updates rarely).</li>
+        <li><strong>React Flow State:</strong> Node positions, edges, drag events (handled largely by React Flow's internal state).</li>
+    </ul>
+
+    <h2>5. Backend Transition Strategy</h2>
+    <p>While the MVP is purely client-side, all game logic (Tick execution, Code Review RNG, Economy validation) should be decoupled from UI components. In Phase 2, this logic will be moved to a Node.js server, and the client will simply send "Player Intent" events (e.g., `CONNECT_NODE`, `START_SPRINT`) via WebSockets to prevent cheating.</p>
+
+</div>
+
+</body>
+</html>
